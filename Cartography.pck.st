@@ -1,57 +1,51 @@
-'From Cuis7.7 [latest update: #7902] on 3 May 2026 at 9:18:55 pm'!
+'From Cuis7.9 [latest update: #8076] on 22 July 2026 at 4:06:12 pm'!
 'Description '!
-!provides: 'Cartography' 1 19!
-!requires: 'Math3D' 1 5 nil!
+!provides: 'Cartography' 1 20!
 !requires: 'Graphics-Files-Additional' 1 4 nil!
-SystemOrganization addCategory: 'Cartography'!
+!requires: 'Math3D' 1 5 nil!
+SystemOrganization addCategory: #Cartography!
 
 
-!classDefinition: #GPSPosition category: 'Cartography'!
-Float64Array variableWordSubclass: #GPSPosition
-	instanceVariableNames: ''
-	classVariableNames: ''
-	poolDictionaries: ''
-	category: 'Cartography'!
-!classDefinition: 'GPSPosition class' category: 'Cartography'!
-GPSPosition class
-	instanceVariableNames: ''!
-
-!classDefinition: #CartographicProjection category: 'Cartography'!
+!classDefinition: #CartographicProjection category: #Cartography!
 Object subclass: #CartographicProjection
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'Cartography'!
-!classDefinition: 'CartographicProjection class' category: 'Cartography'!
+!classDefinition: 'CartographicProjection class' category: #Cartography!
 CartographicProjection class
 	instanceVariableNames: ''!
 
-!classDefinition: #MercatorProjection category: 'Cartography'!
+!classDefinition: #MercatorProjection category: #Cartography!
 CartographicProjection subclass: #MercatorProjection
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'Cartography'!
-!classDefinition: 'MercatorProjection class' category: 'Cartography'!
+!classDefinition: 'MercatorProjection class' category: #Cartography!
 MercatorProjection class
 	instanceVariableNames: ''!
 
-!classDefinition: #WebmercatorProjection category: 'Cartography'!
+!classDefinition: #WebmercatorProjection category: #Cartography!
 CartographicProjection subclass: #WebmercatorProjection
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'Cartography'!
-!classDefinition: 'WebmercatorProjection class' category: 'Cartography'!
+!classDefinition: 'WebmercatorProjection class' category: #Cartography!
 WebmercatorProjection class
 	instanceVariableNames: ''!
 
+!classDefinition: #GPSPosition category: #Cartography!
+Float64Array variableDoubleWordSubclass: #GPSPosition
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'Cartography'!
+!classDefinition: 'GPSPosition class' category: #Cartography!
+GPSPosition class
+	instanceVariableNames: ''!
 
-!GPSPosition commentStamp: 'jmv 3/2/2015 13:34' prior: 0!
-GPS like position: Latitude, Longitude, Altitude (or Height or Elevation). Reference is the WGS 84 ellipsoid.
-Latitude is geodetic, in degrees. Positive values are north the equator, negative values are south.
-Longitude is in degrees, 0.0 is close to Greenwich. Positive values are east of Greenwich, negative values are west.
-Altitude is in meters. 0.0 is the WGS 84 ellipsoid.!
 
 !CartographicProjection commentStamp: '<historical>' prior: 0!
 Provides services for converting (x, y) coordinates on a map to and from geographic / geodetic latitude and longitude.!
@@ -95,39 +89,131 @@ proj _ WebmercatorProjection new.
 		webmercator colorAt: x@y+1 put: (tm colorAt:xInTM@yInTM+1)]].
 webmercator display. Display forceToScreen!
 
-!GPSPosition methodsFor: 'accessing' stamp: 'jmv 3/3/2015 11:21'!
+!GPSPosition commentStamp: 'jmv 3/2/2015 13:34' prior: 0!
+GPS like position: Latitude, Longitude, Altitude (or Height or Elevation). Reference is the WGS 84 ellipsoid.
+Latitude is geodetic, in degrees. Positive values are north the equator, negative values are south.
+Longitude is in degrees, 0.0 is close to Greenwich. Positive values are east of Greenwich, negative values are west.
+Altitude is in meters. 0.0 is the WGS 84 ellipsoid.!
+
+!WebmercatorProjection methodsFor: 'conversion' stamp: 'jmv 13/Aug/2018, 5:01:54 pm (UTC)'!
+latLongFromMapPosition: aPoint
+	"
+	x and y go from 0.0 to 1.0
+	WebmercatorProjection new latLongFromMapPosition:(WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: -34.6 longitude: -58.4 altitude: 25))
+	WebmercatorProjection new latLongFromMapPosition:(WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 0.0 longitude: 0.0 altitude: 0.0))
+	WebmercatorProjection new latLongFromMapPosition:(WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 0.0 longitude: -180.0 altitude: 0.0))
+	WebmercatorProjection new latLongFromMapPosition:(WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 0.0 longitude: 180.0 altitude: 0.0))
+	WebmercatorProjection new latLongFromMapPosition:(WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 85.051129 longitude: 0.0 altitude: 0.0))
+	WebmercatorProjection new latLongFromMapPosition:(WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: -85.051129 longitude: 0.0 altitude: 0.0))
+	WebmercatorProjection new latLongFromMapPosition:(WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 66.51326 longitude: 0.0 altitude: 0.0))
+	WebmercatorProjection new latLongFromMapPosition:(WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: -66.51326 longitude: 0.0 altitude: 0.0))
+	"
+	
+	| lambda phi |
+	lambda _ aPoint x  * 2 * Float pi - Float pi.
+	phi _ ((Float e raisedTo: (Float pi - (2 * Float pi * aPoint y))) arcTan - (Float pi / 4)) * 2.
+	^ GPSPosition latitude: phi radiansToDegrees longitude: lambda radiansToDegrees altitude: 0.! !
+
+!WebmercatorProjection methodsFor: 'conversion' stamp: 'jmv 13/Aug/2018, 5:08:25 pm (UTC)'!
+mapPositionFromLat: latitude long: longitude
+	"
+	x and y go from 0.0 to 1.0
+	" 
+	| x y pi |
+	pi _ Float pi.
+	x _ 0.5 / pi * (longitude degreesToRadians + pi).
+	y _ 0.5 / pi * ( pi - (pi / 4 + (latitude degreesToRadians/2.0)) tan ln ).
+	^ x@y! !
+
+!WebmercatorProjection methodsFor: 'conversion' stamp: 'jmv 13/Aug/2018, 5:08:47 pm (UTC)'!
+mapPositionFromLatLong: aGPSPosition
+	"
+	x and y go from 0.0 to 1.0
+	WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: -34.6 longitude: -58.4 altitude: 25)
+	WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 0.0 longitude: 0.0 altitude: 0.0)
+	WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 0.0 longitude: -180.0 altitude: 0.0)
+	WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 0.0 longitude: 180.0 altitude: 0.0)
+	WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 85.051129 longitude: 0.0 altitude: 0.0)
+	WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: -85.051129 longitude: 0.0 altitude: 0.0)
+	WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 66.51326 longitude: 0.0 altitude: 0.0)
+	WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: -66.51326 longitude: 0.0 altitude: 0.0)
+	" 
+	^ self mapPositionFromLat: aGPSPosition latitude long: aGPSPosition longitude! !
+
+!WebmercatorProjection methodsFor: 'services' stamp: 'jmv 17/Aug/2018, 7:21:15 pm (UTC)'!
+gsdAtLatitude: latitudeDegrees zoomLevel: aZoomLevel
+	"Answer an approximate GSD in meters at latitudeDegrees for aZoomLevel.
+	It is approximate because it is not really constant!!
+	WebmercatorProjection  new gsdAtLatitude: 33.144 zoomLevel: 17
+	"
+	| gsdAtEquator gsdAtLatitude |
+	gsdAtEquator _ GPSPosition wgs84SemiMajorAxis * Float twoPi / 256 / (2 raisedToInteger: aZoomLevel).
+	gsdAtLatitude _ (gsdAtEquator * latitudeDegrees degreesToRadians cos).
+	^ gsdAtLatitude
+
+"Play with this:"
+"zoomLevel _ 19.
+gsdAtEquator _ GPSPosition wgs84SemiMajorAxis * Float twoPi / 256 / (2 raisedToInteger: zoomLevel).
+latitude _ 43.
+
+base _ GPSPosition latitude: latitude longitude: 0 altitude: 0.
+inMap _ (WebmercatorProjection new mapPositionFromLatLong: base) * (2 raisedToInteger: zoomLevel) * 256.
+oneToTheEast _ inMap + (1@0).
+oneToTheWest _ inMap - (1@0).
+oneToTheSouth _ inMap + (0@1).
+oneToTheNorth _ inMap - (0@1).
+
+'-----' print.
+gsdAtLat _ (gsdAtEquator * latitude degreesToRadians cos) print.
+((WebmercatorProjection new latLongFromMapPosition: oneToTheEast / (2 raisedToInteger: zoomLevel) / 256) asECEF - base asECEF) length print.
+((WebmercatorProjection new latLongFromMapPosition: oneToTheWest / (2 raisedToInteger: zoomLevel) / 256) asECEF - base asECEF) length print.
+((WebmercatorProjection new latLongFromMapPosition: oneToTheSouth / (2 raisedToInteger: zoomLevel) / 256) asECEF - base asECEF) length print.
+((WebmercatorProjection new latLongFromMapPosition: oneToTheNorth / (2 raisedToInteger: zoomLevel) / 256) asECEF - base asECEF) length print.
+nil.
+"! !
+
+!WebmercatorProjection methodsFor: 'services' stamp: 'jmv 17/Aug/2018, 7:28:15 pm (UTC)'!
+minZoomLevelForGsd: desiredGSDmeters latitude: latitudeDegrees
+	"Answer the minimum zoom level to be used to use tiles of desiredGSDmeters or better, at specified latitude."
+
+	| tileGSDmetersZoomZero zoom |
+	tileGSDmetersZoomZero _ self gsdAtLatitude: latitudeDegrees zoomLevel: 0.
+	zoom _ (tileGSDmetersZoomZero / desiredGSDmeters) log2 ceiling.
+	^ zoom! !
+
+!GPSPosition methodsFor: 'accessing' stamp: 'jmv 3/Mar/2015, 2:21:00 pm (UTC)'!
 altitude
 	"Altitude is in meters. 0.0 is the WGS 84 ellipsoid."
 	^ self at: 3! !
 
-!GPSPosition methodsFor: 'accessing' stamp: 'jmv 3/2/2015 13:34'!
+!GPSPosition methodsFor: 'accessing' stamp: 'jmv 2/Mar/2015, 4:34:00 pm (UTC)'!
 height
 	"Altitude is in meters. 0.0 is the WGS 84 ellipsoid."
 	^ self at: 3! !
 
-!GPSPosition methodsFor: 'accessing' stamp: 'jmv 3/2/2015 14:00'!
+!GPSPosition methodsFor: 'accessing' stamp: 'jmv 2/Mar/2015, 5:00:00 pm (UTC)'!
 lambda
 	"Longitude is in degrees, 0.0 is close to Greenwich. Positive values are east of Greenwich, negative values are west."
 	^ self at: 2! !
 
-!GPSPosition methodsFor: 'accessing' stamp: 'jmv 3/2/2015 13:34'!
+!GPSPosition methodsFor: 'accessing' stamp: 'jmv 2/Mar/2015, 4:34:00 pm (UTC)'!
 latitude
 	"Latitude is geodetic, in degrees. Positive values are north the equator, negative values are south."
 	^ self at: 1! !
 
-!GPSPosition methodsFor: 'accessing' stamp: 'jmv 3/2/2015 15:19'!
+!GPSPosition methodsFor: 'accessing' stamp: 'jmv 2/Mar/2015, 6:19:00 pm (UTC)'!
 longitude
 	"Longitude is in degrees, 0.0 is close to Greenwich. Positive values are east of Greenwich, negative values are west.
 	Greenwich observatory is about 100 metres away from 0.0. 
 	See http://www.thegreenwichmeridian.org/tgm/articles.php?article=7"
 	^ self at: 2! !
 
-!GPSPosition methodsFor: 'accessing' stamp: 'jmv 3/2/2015 14:00'!
+!GPSPosition methodsFor: 'accessing' stamp: 'jmv 2/Mar/2015, 5:00:00 pm (UTC)'!
 phi
 	"Latitude is geodetic, in degrees. Positive values are north the equator, negative values are south."
 	^ self at: 1! !
 
-!GPSPosition methodsFor: 'converting' stamp: 'jmv 9/18/2015 17:06'!
+!GPSPosition methodsFor: 'converting' stamp: 'jmv 18/Sep/2015, 8:06:00 pm (UTC)'!
 asECEF
 	"Convert from geodetic coordinates to ECEF(also called ECF, called ECR by Landsat docs) Cartesian Coordinates.
 	Answer is in meters
@@ -158,7 +244,7 @@ asECEF
 	z _ (b squared / a squared * n + h) * phi sin.
 	^ Float64Vector3 x: x y: y z: z! !
 
-!GPSPosition methodsFor: 'converting' stamp: 'jmv 5/10/2021 13:28:20'!
+!GPSPosition methodsFor: 'converting' stamp: 'jmv 10/May/2021, 4:28:20 pm (UTC)'!
 asECEFSpherical
 	"como asECEF, pero todo esferico.
 	O sea, la latitud es geocentrica, no geodetica.
@@ -174,7 +260,7 @@ asECEFSpherical
 	z _ magnitude * latitude sin.
 	^ Float64Vector3 x: x y: y z: z! !
 
-!GPSPosition methodsFor: 'converting' stamp: 'jmv 9/30/2015 12:34'!
+!GPSPosition methodsFor: 'converting' stamp: 'jmv 30/Sep/2015, 3:34:00 pm (UTC)'!
 withHeight: h
 	"
 	Answer a new GPSPosition, with same latitude and longitude, and with requested height above the ellipsoid.
@@ -182,7 +268,7 @@ withHeight: h
 	"
 	^ self copy at: 3 put: h; yourself! !
 
-!GPSPosition methodsFor: 'converting' stamp: 'jmv 9/30/2015 12:34'!
+!GPSPosition methodsFor: 'converting' stamp: 'jmv 30/Sep/2015, 3:34:00 pm (UTC)'!
 withZeroHeight
 	"
 	Answer a new GPSPosition, with same latitude and longitude, and with requested height above the ellipsoid.
@@ -190,7 +276,7 @@ withZeroHeight
 	"
 	^ self withHeight: 0.0! !
 
-!GPSPosition methodsFor: 'printing' stamp: 'jmv 12/2/2016 11:32:28'!
+!GPSPosition methodsFor: 'printing' stamp: 'jmv 2/Dec/2016, 2:32:28 pm (UTC)'!
 shortPrintString
 	^String streamContents: [ :strm |
 		strm nextPut: $(.
@@ -199,7 +285,7 @@ shortPrintString
 		self longitude printOn: strm fractionDigits: 5.
 		strm nextPut: $) ]! !
 
-!GPSPosition class methodsFor: 'instance creation' stamp: 'jmv 9/30/2015 09:01'!
+!GPSPosition class methodsFor: 'instance creation' stamp: 'jmv 30/Sep/2015, 12:01:00 pm (UTC)'!
 fromECEF: aPoint3D
 	"
 	Por qué todo el mundo habla de cálculos iterativos? es que el cálculo directo no es tan bueno por algún motivo???
@@ -240,7 +326,7 @@ fromECEF: aPoint3D
 			h _ aPoint3D z abs - b ].
 	^GPSPosition latitude: phi radiansToDegrees longitude: lambda radiansToDegrees altitude: h! !
 
-!GPSPosition class methodsFor: 'instance creation' stamp: 'jmv 1/22/2016 11:46'!
+!GPSPosition class methodsFor: 'instance creation' stamp: 'jmv 22/Jan/2016, 2:46:00 pm (UTC)'!
 fromECEFSpherical: aPoint3D
 	"como fromECEF: pero todo esferico.
 	O sea, la latitud es geocentrica, no geodetica.
@@ -253,7 +339,7 @@ fromECEFSpherical: aPoint3D
 	h _ aPoint3D length - self wgs84SemiMajorAxis.
 	^GPSPosition latitude: latitude radiansToDegrees longitude: longitude radiansToDegrees altitude: h! !
 
-!GPSPosition class methodsFor: 'instance creation' stamp: 'jmv 3/3/2015 16:16'!
+!GPSPosition class methodsFor: 'instance creation' stamp: 'jmv 3/Mar/2015, 7:16:00 pm (UTC)'!
 latitude: phi longitude: lambda altitude: h
 	"
 	GPSPosition latitude: -34.6 longitude: -58.4 altitude: 25
@@ -264,7 +350,7 @@ latitude: phi longitude: lambda altitude: h
 		at: 3 put: h;
 		yourself! !
 
-!GPSPosition class methodsFor: 'instance creation' stamp: 'jmv 8/9/2018 16:51:22'!
+!GPSPosition class methodsFor: 'instance creation' stamp: 'jmv 9/Aug/2018, 7:51:22 pm (UTC)'!
 latitudeDegrees: latDeg minutes: latMin seconds: latSec longitudeDegrees: lonDeg minutes: lonMin seconds: lonSec
 
 	^ self
@@ -272,15 +358,15 @@ latitudeDegrees: latDeg minutes: latMin seconds: latSec longitudeDegrees: lonDeg
 		longitude: lonSec/60.0+lonMin / 60.0 + lonDeg
 		altitude: 0.0! !
 
-!GPSPosition class methodsFor: 'instance creation' stamp: 'jmv 4/7/2015 15:04'!
+!GPSPosition class methodsFor: 'instance creation' stamp: 'jmv 7/Apr/2015, 6:04:00 pm (UTC)'!
 longitude: lambda latitude: phi altitude: h
 	^ self latitude: phi longitude: lambda altitude: h! !
 
-!GPSPosition class methodsFor: 'instance creation' stamp: 'jmv 3/2/2015 13:21'!
+!GPSPosition class methodsFor: 'instance creation' stamp: 'jmv 2/Mar/2015, 4:21:00 pm (UTC)'!
 numElements
 	^3! !
 
-!GPSPosition class methodsFor: 'aux functions' stamp: 'jmv 5/10/2021 13:28:26'!
+!GPSPosition class methodsFor: 'aux functions' stamp: 'jmv 10/May/2021, 4:28:26 pm (UTC)'!
 normalAtLatitude: phi
 	"Distance from the surface to the Z-axis along the ellipsoid normal
 	http://en.wikipedia.org/wiki/Geodetic_datum
@@ -292,7 +378,7 @@ normalAtLatitude: phi
 	eSquared _ self wgs84FirstEccentricitySquared.
 	^ a / (1 - (eSquared * phi degreesToRadians sin squared)) sqrt! !
 
-!GPSPosition class methodsFor: 'constants' stamp: 'jmv 3/2/2015 15:58'!
+!GPSPosition class methodsFor: 'constants' stamp: 'jmv 2/Mar/2015, 6:58:00 pm (UTC)'!
 wgs84FirstEccentricitySquared
 	"
 	GPSPosition wgs84FirstEccentricitySquared
@@ -308,7 +394,7 @@ wgs84FirstEccentricitySquared
 	b _ self wgs84SemiMinorAxis.
 	^a squared - b squared / a squared! !
 
-!GPSPosition class methodsFor: 'constants' stamp: 'jmv 3/2/2015 15:57'!
+!GPSPosition class methodsFor: 'constants' stamp: 'jmv 2/Mar/2015, 6:57:00 pm (UTC)'!
 wgs84RecipfocalOfFlattening
 	"http://en.wikipedia.org/wiki/Geodetic_datum
 	http://earth-info.nga.mil/GandG/publications/tr8350.2/tr8350_2.htmlhttp://www.nalresearch.com/files/Standard%20Modems/A3LA-XG/A3LA-XG%20SW%20Version%201.0.0/GPS%20Technical%20Documents/GPS.G1-X-00006%20(Datum%20Transformations).pdf
@@ -316,7 +402,7 @@ wgs84RecipfocalOfFlattening
 	"
 	^ 298.257223563! !
 
-!GPSPosition class methodsFor: 'constants' stamp: 'jmv 3/2/2015 15:57'!
+!GPSPosition class methodsFor: 'constants' stamp: 'jmv 2/Mar/2015, 6:57:00 pm (UTC)'!
 wgs84SecondEccentricitySquared
 	"
 	GPSPosition wgs84SecondEccentricitySquared
@@ -332,7 +418,7 @@ wgs84SecondEccentricitySquared
 	b _ self wgs84SemiMinorAxis.
 	^a squared - b squared / b squared! !
 
-!GPSPosition class methodsFor: 'constants' stamp: 'jmv 3/2/2015 15:57'!
+!GPSPosition class methodsFor: 'constants' stamp: 'jmv 2/Mar/2015, 6:57:00 pm (UTC)'!
 wgs84SemiMajorAxis
 	"
 	http://www.satsleuth.com/GPS_ECEF_Datum_transformation.htm
@@ -344,7 +430,7 @@ wgs84SemiMajorAxis
 	"
 	^ 6378137.0 "m"! !
 
-!GPSPosition class methodsFor: 'constants' stamp: 'jmv 3/2/2015 15:57'!
+!GPSPosition class methodsFor: 'constants' stamp: 'jmv 2/Mar/2015, 6:57:00 pm (UTC)'!
 wgs84SemiMinorAxis
 	"
 	http://www.satsleuth.com/GPS_ECEF_Datum_transformation.htm
@@ -356,7 +442,7 @@ wgs84SemiMinorAxis
 	"
 	^ 6356752.3142 "m"! !
 
-!GPSPosition class methodsFor: 'constants' stamp: 'jmv 3/2/2015 15:57'!
+!GPSPosition class methodsFor: 'constants' stamp: 'jmv 2/Mar/2015, 6:57:00 pm (UTC)'!
 wgsFlattening
 	"
 	GPSPosition wgsFlattening
@@ -367,89 +453,3 @@ wgsFlattening
 	a _ self wgs84SemiMajorAxis.
 	b _ self wgs84SemiMinorAxis.
 	^a-b / a! !
-
-!WebmercatorProjection methodsFor: 'conversion' stamp: 'jmv 8/13/2018 14:01:54'!
-latLongFromMapPosition: aPoint
-	"
-	x and y go from 0.0 to 1.0
-	WebmercatorProjection new latLongFromMapPosition:(WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: -34.6 longitude: -58.4 altitude: 25))
-	WebmercatorProjection new latLongFromMapPosition:(WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 0.0 longitude: 0.0 altitude: 0.0))
-	WebmercatorProjection new latLongFromMapPosition:(WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 0.0 longitude: -180.0 altitude: 0.0))
-	WebmercatorProjection new latLongFromMapPosition:(WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 0.0 longitude: 180.0 altitude: 0.0))
-	WebmercatorProjection new latLongFromMapPosition:(WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 85.051129 longitude: 0.0 altitude: 0.0))
-	WebmercatorProjection new latLongFromMapPosition:(WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: -85.051129 longitude: 0.0 altitude: 0.0))
-	WebmercatorProjection new latLongFromMapPosition:(WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 66.51326 longitude: 0.0 altitude: 0.0))
-	WebmercatorProjection new latLongFromMapPosition:(WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: -66.51326 longitude: 0.0 altitude: 0.0))
-	"
-	
-	| lambda phi |
-	lambda _ aPoint x  * 2 * Float pi - Float pi.
-	phi _ ((Float e raisedTo: (Float pi - (2 * Float pi * aPoint y))) arcTan - (Float pi / 4)) * 2.
-	^ GPSPosition latitude: phi radiansToDegrees longitude: lambda radiansToDegrees altitude: 0.! !
-
-!WebmercatorProjection methodsFor: 'conversion' stamp: 'jmv 8/13/2018 14:08:25'!
-mapPositionFromLat: latitude long: longitude
-	"
-	x and y go from 0.0 to 1.0
-	" 
-	| x y pi |
-	pi _ Float pi.
-	x _ 0.5 / pi * (longitude degreesToRadians + pi).
-	y _ 0.5 / pi * ( pi - (pi / 4 + (latitude degreesToRadians/2.0)) tan ln ).
-	^ x@y! !
-
-!WebmercatorProjection methodsFor: 'conversion' stamp: 'jmv 8/13/2018 14:08:47'!
-mapPositionFromLatLong: aGPSPosition
-	"
-	x and y go from 0.0 to 1.0
-	WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: -34.6 longitude: -58.4 altitude: 25)
-	WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 0.0 longitude: 0.0 altitude: 0.0)
-	WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 0.0 longitude: -180.0 altitude: 0.0)
-	WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 0.0 longitude: 180.0 altitude: 0.0)
-	WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 85.051129 longitude: 0.0 altitude: 0.0)
-	WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: -85.051129 longitude: 0.0 altitude: 0.0)
-	WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: 66.51326 longitude: 0.0 altitude: 0.0)
-	WebmercatorProjection new mapPositionFromLatLong: (GPSPosition latitude: -66.51326 longitude: 0.0 altitude: 0.0)
-	" 
-	^ self mapPositionFromLat: aGPSPosition latitude long: aGPSPosition longitude! !
-
-!WebmercatorProjection methodsFor: 'services' stamp: 'jmv 8/17/2018 16:21:15'!
-gsdAtLatitude: latitudeDegrees zoomLevel: aZoomLevel
-	"Answer an approximate GSD in meters at latitudeDegrees for aZoomLevel.
-	It is approximate because it is not really constant!!
-	WebmercatorProjection  new gsdAtLatitude: 33.144 zoomLevel: 17
-	"
-	| gsdAtEquator gsdAtLatitude |
-	gsdAtEquator _ GPSPosition wgs84SemiMajorAxis * Float twoPi / 256 / (2 raisedToInteger: aZoomLevel).
-	gsdAtLatitude _ (gsdAtEquator * latitudeDegrees degreesToRadians cos).
-	^ gsdAtLatitude
-
-"Play with this:"
-"zoomLevel _ 19.
-gsdAtEquator _ GPSPosition wgs84SemiMajorAxis * Float twoPi / 256 / (2 raisedToInteger: zoomLevel).
-latitude _ 43.
-
-base _ GPSPosition latitude: latitude longitude: 0 altitude: 0.
-inMap _ (WebmercatorProjection new mapPositionFromLatLong: base) * (2 raisedToInteger: zoomLevel) * 256.
-oneToTheEast _ inMap + (1@0).
-oneToTheWest _ inMap - (1@0).
-oneToTheSouth _ inMap + (0@1).
-oneToTheNorth _ inMap - (0@1).
-
-'-----' print.
-gsdAtLat _ (gsdAtEquator * latitude degreesToRadians cos) print.
-((WebmercatorProjection new latLongFromMapPosition: oneToTheEast / (2 raisedToInteger: zoomLevel) / 256) asECEF - base asECEF) length print.
-((WebmercatorProjection new latLongFromMapPosition: oneToTheWest / (2 raisedToInteger: zoomLevel) / 256) asECEF - base asECEF) length print.
-((WebmercatorProjection new latLongFromMapPosition: oneToTheSouth / (2 raisedToInteger: zoomLevel) / 256) asECEF - base asECEF) length print.
-((WebmercatorProjection new latLongFromMapPosition: oneToTheNorth / (2 raisedToInteger: zoomLevel) / 256) asECEF - base asECEF) length print.
-nil.
-"! !
-
-!WebmercatorProjection methodsFor: 'services' stamp: 'jmv 8/17/2018 16:28:15'!
-minZoomLevelForGsd: desiredGSDmeters latitude: latitudeDegrees
-	"Answer the minimum zoom level to be used to use tiles of desiredGSDmeters or better, at specified latitude."
-
-	| tileGSDmetersZoomZero zoom |
-	tileGSDmetersZoomZero _ self gsdAtLatitude: latitudeDegrees zoomLevel: 0.
-	zoom _ (tileGSDmetersZoomZero / desiredGSDmeters) log2 ceiling.
-	^ zoom! !
